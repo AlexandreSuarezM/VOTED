@@ -1,0 +1,21 @@
+{
+  "name": "zkproof",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node test/crypto_primitives.test.js && node test/elgamal.test.js && powershell -NoProfile -Command \"New-Item -ItemType Directory -Force build\\circuits | Out-Null; circom circuits\\test\\test_scalar_mul.circom --r1cs --wasm --sym -o build\\circuits\" && node test/circom_subcircuits.test.js",
+    "build:phase4": "powershell -NoProfile -Command \"New-Item -ItemType Directory -Force build | Out-Null; circom circuits\\dkg_phase4.circom --r1cs --wasm --sym -o build\"",
+    "setup:phase4": "powershell -NoProfile -Command \"New-Item -ItemType Directory -Force build | Out-Null; New-Item -ItemType Directory -Force contracts | Out-Null; snarkjs powersoftau new bn128 19 build\\dkg_phase4_pot19_0000.ptau -v; snarkjs powersoftau prepare phase2 build\\dkg_phase4_pot19_0000.ptau build\\dkg_phase4_pot19_final.ptau -v; snarkjs groth16 setup build\\dkg_phase4.r1cs build\\dkg_phase4_pot19_final.ptau build\\dkg_phase4.zkey; snarkjs zkey export verificationkey build\\dkg_phase4.zkey build\\dkg_phase4_vkey.json; snarkjs zkey export solidityverifier build\\dkg_phase4.zkey contracts\\DKGPhase4Verifier.sol\"",
+    "test:phase4": "npm run build:phase4 && npm run setup:phase4 && node test/phase4_proof.test.js"
+  },
+  "dependencies": {
+    "circomlib": "^2.0.5",
+    "circomlibjs": "^0.1.7"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "hardhat": "^2.28.6",
+    "snarkjs": "^0.7.6"
+  }
+}
